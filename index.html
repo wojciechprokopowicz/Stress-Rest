@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Stress ↔ Rest</title>
-<meta name="stress-rest-build" content="v46-dashboard-vertical-scroll">
+<meta name="stress-rest-build" content="v45-persistence-fix">
 <style>
 :root{color-scheme:dark;--bg:#080F1C;--panel:#111C2B;--raised:#17263A;--line:#283A50;--text:#F2F5FA;--muted:#9AAAC0;--purple:#78A9D4;--stress:#F16E79;--orange:#F28B5B;--middle:#F1BC55;--sage:#B7D65F;--rest:#4ACB9B;--radius:23px}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(30px + env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -618,50 +618,6 @@ html,body{overscroll-behavior-x:none;-webkit-overflow-scrolling:touch}
 #affirmation-swipe,#thought-swipe,.affirmation-wrap,.thought-carousel{touch-action:pan-y!important}
 body.performance-open #bottom-nav{display:flex!important}
 body.performance-open #screen-viewport{overflow-x:auto!important;overflow-y:hidden!important;touch-action:pan-x pan-y pinch-zoom!important}
-</style>
-
-
-<style id="dashboard-only-vertical-scroll">
-/* Vertical behaviour only. The existing horizontal native pager is intentionally untouched. */
-#screen-viewport{
-  height:calc(100dvh - env(safe-area-inset-top) - 74px - env(safe-area-inset-bottom))!important;
-  min-height:0!important;
-  max-height:calc(100dvh - env(safe-area-inset-top) - 74px - env(safe-area-inset-bottom))!important;
-  overflow-x:auto!important;
-  overflow-y:hidden!important;
-  overscroll-behavior-y:none!important;
-}
-#screen-track{
-  height:100%!important;
-  min-height:100%!important;
-  align-items:stretch!important;
-}
-#screen-track > #page-index{
-  height:100%!important;
-  min-height:100%!important;
-  max-height:100%!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  -webkit-overflow-scrolling:touch!important;
-  overscroll-behavior-y:contain!important;
-}
-#screen-track > #page-checkin-choice,
-#screen-track > #page-calendar,
-#screen-track > #page-performance{
-  height:100%!important;
-  min-height:100%!important;
-  max-height:100%!important;
-  overflow-x:hidden!important;
-  overflow-y:hidden!important;
-  overscroll-behavior-y:none!important;
-}
-body.performance-open #screen-viewport{
-  height:100dvh!important;
-  min-height:100dvh!important;
-  max-height:100dvh!important;
-  overflow-x:auto!important;
-  overflow-y:hidden!important;
-}
 </style>
 
 </head>
