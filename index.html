@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Stress ↔ Rest</title>
-<meta name="stress-rest-build" content="v48-lock-vertical-scroll-panels-2-4">
+<meta name="stress-rest-build" content="v46-dashboard-vertical-scroll">
 <style>
 :root{color-scheme:dark;--bg:#080F1C;--panel:#111C2B;--raised:#17263A;--line:#283A50;--text:#F2F5FA;--muted:#9AAAC0;--purple:#78A9D4;--stress:#F16E79;--orange:#F28B5B;--middle:#F1BC55;--sage:#B7D65F;--rest:#4ACB9B;--radius:23px}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(30px + env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -621,8 +621,8 @@ body.performance-open #screen-viewport{overflow-x:auto!important;overflow-y:hidd
 </style>
 
 
-<style id="v46-fixed-height-secondary-panels">
-/* Only the dashboard remains vertically scrollable. Secondary panels behave like fixed iPhone app screens. */
+<style id="dashboard-only-vertical-scroll">
+/* Vertical behaviour only. The existing horizontal native pager is intentionally untouched. */
 #screen-viewport{
   height:calc(100dvh - env(safe-area-inset-top) - 74px - env(safe-area-inset-bottom))!important;
   min-height:0!important;
@@ -631,150 +631,36 @@ body.performance-open #screen-viewport{overflow-x:auto!important;overflow-y:hidd
   overflow-y:hidden!important;
   overscroll-behavior-y:none!important;
 }
-#screen-track{height:100%!important;min-height:100%!important;align-items:stretch!important}
-.screen-page:not(#page-checkin){
-  height:100%!important;min-height:100%!important;max-height:100%!important;
-  overflow:hidden!important;overscroll-behavior-y:none!important;
-}
-#page-index{
-  height:100%!important;max-height:100%!important;
-  overflow-x:hidden!important;overflow-y:auto!important;
-  -webkit-overflow-scrolling:touch!important;
-  overscroll-behavior-y:contain!important;
-  scrollbar-width:thin;
-}
-#page-checkin-choice{
-  display:flex!important;align-items:center!important;justify-content:center!important;
-  overflow:hidden!important;padding:0 0 24px!important;
-}
-#page-checkin-choice .checkin-choice{
-  width:100%!important;height:min(70dvh,620px)!important;
-  min-height:0!important;max-height:calc(100% - 22px)!important;
-  margin:0!important;gap:16px!important;
-}
-#page-calendar{
-  display:flex!important;flex-direction:column!important;justify-content:center!important;
-  gap:10px!important;padding:8px 0 66px!important;
-  overflow:hidden!important;box-sizing:border-box!important;
-}
-#page-calendar>.insight-card{
-  flex:0 1 auto!important;min-height:0!important;max-height:62%!important;
-  overflow:hidden!important;margin:0!important;padding:clamp(11px,2.8vw,17px)!important;
-}
-#page-calendar>.insight-card .calendar-grid{gap:4px!important;margin-top:8px!important}
-#page-calendar>.insight-card .calendar-day{aspect-ratio:1.18/1!important;border-radius:7px!important;font-size:clamp(9px,2.5vw,11px)!important}
-#page-calendar>.insight-card .calendar-legend{gap:6px 9px!important;margin-top:8px!important;font-size:9px!important}
-#page-calendar>section:not(.insight-card){
-  flex:0 0 auto!important;min-height:0!important;margin:0!important;
-  padding:12px 14px!important;border-radius:18px!important;
-}
-#page-calendar>section:not(.insight-card) .data-copy{font-size:11px!important;line-height:1.35!important;margin:3px 0 8px!important}
-#page-calendar>section:not(.insight-card) button.secondary{
-  min-height:38px!important;padding:8px 12px!important;margin-top:5px!important;
-}
-body.performance-open #screen-viewport{
-  height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
-  overflow-x:auto!important;overflow-y:hidden!important;
-}
-body.performance-open #screen-track,
-body.performance-open #page-performance{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important}
-</style>
-
-
-<style id="v48-lock-vertical-scroll-panels-2-4">
-/* One exact page step: slide width + gutter equals viewport width. */
-html,body{overflow-x:hidden!important}
-#screen-viewport{
-  box-sizing:border-box!important;
-  width:100%!important;
-  max-width:100%!important;
-  margin-left:0!important;margin-right:0!important;
-  padding:0!important;
-  overflow-x:auto!important;overflow-y:hidden!important;
-  scroll-snap-type:x mandatory!important;
-  scroll-padding-inline:0!important;
-  scroll-behavior:auto!important;
-  -webkit-overflow-scrolling:touch!important;
-  overscroll-behavior-x:contain!important;
-  overscroll-behavior-y:none!important;
-  touch-action:pan-x pan-y pinch-zoom!important;
-}
 #screen-track{
-  box-sizing:border-box!important;
-  display:flex!important;
-  flex-flow:row nowrap!important;
-  align-items:stretch!important;
-  width:100%!important;
-  min-width:100%!important;
-  max-width:none!important;
   height:100%!important;
   min-height:100%!important;
-  gap:14px!important;
-  padding:0!important;
-  margin:0!important;
-  transform:none!important;
+  align-items:stretch!important;
 }
-#screen-track>.screen-page:not(#page-checkin){
-  position:relative!important;
-  inset:auto!important;
-  display:block!important;
-  box-sizing:border-box!important;
-  flex:0 0 calc(100% - 14px)!important;
-  width:calc(100% - 14px)!important;
-  min-width:calc(100% - 14px)!important;
-  max-width:calc(100% - 14px)!important;
+#screen-track > #page-index{
   height:100%!important;
   min-height:100%!important;
   max-height:100%!important;
-  margin:0!important;
-  scroll-snap-align:start!important;
-  scroll-snap-stop:always!important;
-  opacity:1!important;
-  visibility:visible!important;
-  pointer-events:auto!important;
-  transform:none!important;
-  transition:none!important;
-  overflow:hidden!important;
-}
-/* The dashboard is the only panel allowed to scroll vertically. */
-#screen-track>#page-index{
   overflow-x:hidden!important;
   overflow-y:auto!important;
   -webkit-overflow-scrolling:touch!important;
   overscroll-behavior-y:contain!important;
 }
-/* Choice and calendar remain fixed-height app screens. */
-#screen-track>#page-checkin-choice,
-#screen-track>#page-calendar{
-  overflow:hidden!important;
-  overscroll-behavior-y:none!important;
-}
-/* Keep Performance Mode in the same page geometry, so it can swipe back. */
-#screen-track>#page-performance{
-  flex:0 0 calc(100% - 14px)!important;
-  width:calc(100% - 14px)!important;
-  min-width:calc(100% - 14px)!important;
-  max-width:calc(100% - 14px)!important;
+#screen-track > #page-checkin-choice,
+#screen-track > #page-calendar,
+#screen-track > #page-performance{
   height:100%!important;
   min-height:100%!important;
   max-height:100%!important;
-  overflow:hidden!important;
+  overflow-x:hidden!important;
+  overflow-y:hidden!important;
+  overscroll-behavior-y:none!important;
 }
-/* The check-in form remains a separate tap-only overlay. */
-#page-checkin{display:none!important}
-#page-checkin.active{display:block!important}
-body.checkin-open #screen-viewport{pointer-events:none!important}
 body.performance-open #screen-viewport{
-  width:100%!important;max-width:100%!important;
-  height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
-  overflow-x:auto!important;overflow-y:hidden!important;
-  scroll-snap-type:x mandatory!important;
-}
-body.performance-open #screen-track{
-  width:100%!important;height:100dvh!important;min-height:100dvh!important;
-}
-body.performance-open #screen-track>#page-performance{
-  height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  max-height:100dvh!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
 }
 </style>
 
@@ -1088,55 +974,6 @@ setCheckMode("morning");updateIndex();render();if("serviceWorker"in navigator&&l
 })();
 </script>
 </body>
-
-<style id="v48-lock-vertical-scroll-panels-2-4">
-/* Requested only: vertical scrolling stays on the first dashboard card. */
-html,body{
-  overflow-y:hidden!important;
-  overscroll-behavior-y:none!important;
-}
-#screen-viewport{
-  height:calc(100dvh - env(safe-area-inset-top) - 74px - env(safe-area-inset-bottom))!important;
-  min-height:0!important;
-  max-height:calc(100dvh - env(safe-area-inset-top) - 74px - env(safe-area-inset-bottom))!important;
-  overflow-x:auto!important;
-  overflow-y:hidden!important;
-  overscroll-behavior-y:none!important;
-}
-#screen-track{
-  height:100%!important;
-  min-height:100%!important;
-  align-items:stretch!important;
-}
-#screen-track>#page-index{
-  height:100%!important;
-  min-height:100%!important;
-  max-height:100%!important;
-  overflow-x:hidden!important;
-  overflow-y:auto!important;
-  -webkit-overflow-scrolling:touch!important;
-  overscroll-behavior-y:contain!important;
-  touch-action:pan-y!important;
-}
-#screen-track>#page-checkin-choice,
-#screen-track>#page-calendar,
-#screen-track>#page-performance{
-  height:100%!important;
-  min-height:100%!important;
-  max-height:100%!important;
-  overflow:hidden!important;
-  overscroll-behavior-y:none!important;
-  touch-action:pan-x pinch-zoom!important;
-}
-body.performance-open,
-body.performance-open #screen-viewport{
-  height:100dvh!important;
-  min-height:100dvh!important;
-  max-height:100dvh!important;
-  overflow-y:hidden!important;
-}
-</style>
-
 </html>
 
 <style id="choice-layout-fix-v39">
