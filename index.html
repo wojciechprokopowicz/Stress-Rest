@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Stress ↔ Rest</title>
-<meta name="stress-rest-build" content="v46-performance-polish">
+<meta name="stress-rest-build" content="v47-unified-pager-geometry">
 <style>
 :root{color-scheme:dark;--bg:#080F1C;--panel:#111C2B;--raised:#17263A;--line:#283A50;--text:#F2F5FA;--muted:#9AAAC0;--purple:#78A9D4;--stress:#F16E79;--orange:#F28B5B;--middle:#F1BC55;--sage:#B7D65F;--rest:#4ACB9B;--radius:23px}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(30px + env(safe-area-inset-bottom));background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -621,26 +621,160 @@ body.performance-open #screen-viewport{overflow-x:auto!important;overflow-y:hidd
 </style>
 
 
-<style id="performance-mode-polish-v46">
-#page-performance .affirmation-wrap{
-  width:min(92vw,720px)!important;
+<style id="v46-fixed-height-secondary-panels">
+/* Only the dashboard remains vertically scrollable. Secondary panels behave like fixed iPhone app screens. */
+#screen-viewport{
+  height:calc(100dvh - env(safe-area-inset-top) - 74px - env(safe-area-inset-bottom))!important;
+  min-height:0!important;
+  max-height:calc(100dvh - env(safe-area-inset-top) - 74px - env(safe-area-inset-bottom))!important;
+  overflow-x:auto!important;
+  overflow-y:hidden!important;
+  overscroll-behavior-y:none!important;
 }
-#page-performance .affirmation-text{
-  transition:opacity .42s ease,filter .42s ease,transform .42s ease!important;
+#screen-track{height:100%!important;min-height:100%!important;align-items:stretch!important}
+.screen-page:not(#page-checkin){
+  height:100%!important;min-height:100%!important;max-height:100%!important;
+  overflow:hidden!important;overscroll-behavior-y:none!important;
 }
-#page-performance .affirmation-text.is-changing{
-  opacity:0!important;
-  filter:blur(3px)!important;
-  transform:translateY(3px)!important;
+#page-index{
+  height:100%!important;max-height:100%!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;
+  scrollbar-width:thin;
 }
-#page-performance .thought-carousel{top:62vh!important}
-@media(max-height:740px){
-  #page-performance .affirmation-wrap{width:min(80vw,440px)!important}
-  #page-performance .thought-carousel{top:60vh!important}
+#page-checkin-choice{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  overflow:hidden!important;padding:0 0 24px!important;
 }
-@media(max-height:640px){
-  #page-performance .affirmation-wrap{width:min(70vw,340px)!important}
-  #page-performance .thought-carousel{top:58vh!important}
+#page-checkin-choice .checkin-choice{
+  width:100%!important;height:min(70dvh,620px)!important;
+  min-height:0!important;max-height:calc(100% - 22px)!important;
+  margin:0!important;gap:16px!important;
+}
+#page-calendar{
+  display:flex!important;flex-direction:column!important;justify-content:center!important;
+  gap:10px!important;padding:8px 0 66px!important;
+  overflow:hidden!important;box-sizing:border-box!important;
+}
+#page-calendar>.insight-card{
+  flex:0 1 auto!important;min-height:0!important;max-height:62%!important;
+  overflow:hidden!important;margin:0!important;padding:clamp(11px,2.8vw,17px)!important;
+}
+#page-calendar>.insight-card .calendar-grid{gap:4px!important;margin-top:8px!important}
+#page-calendar>.insight-card .calendar-day{aspect-ratio:1.18/1!important;border-radius:7px!important;font-size:clamp(9px,2.5vw,11px)!important}
+#page-calendar>.insight-card .calendar-legend{gap:6px 9px!important;margin-top:8px!important;font-size:9px!important}
+#page-calendar>section:not(.insight-card){
+  flex:0 0 auto!important;min-height:0!important;margin:0!important;
+  padding:12px 14px!important;border-radius:18px!important;
+}
+#page-calendar>section:not(.insight-card) .data-copy{font-size:11px!important;line-height:1.35!important;margin:3px 0 8px!important}
+#page-calendar>section:not(.insight-card) button.secondary{
+  min-height:38px!important;padding:8px 12px!important;margin-top:5px!important;
+}
+body.performance-open #screen-viewport{
+  height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+}
+body.performance-open #screen-track,
+body.performance-open #page-performance{height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important}
+</style>
+
+
+<style id="v47-unified-pager-geometry">
+/* One exact page step: slide width + gutter equals viewport width. */
+html,body{overflow-x:hidden!important}
+#screen-viewport{
+  box-sizing:border-box!important;
+  width:100%!important;
+  max-width:100%!important;
+  margin-left:0!important;margin-right:0!important;
+  padding:0!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  scroll-snap-type:x mandatory!important;
+  scroll-padding-inline:0!important;
+  scroll-behavior:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-x:contain!important;
+  overscroll-behavior-y:none!important;
+  touch-action:pan-x pan-y pinch-zoom!important;
+}
+#screen-track{
+  box-sizing:border-box!important;
+  display:flex!important;
+  flex-flow:row nowrap!important;
+  align-items:stretch!important;
+  width:100%!important;
+  min-width:100%!important;
+  max-width:none!important;
+  height:100%!important;
+  min-height:100%!important;
+  gap:14px!important;
+  padding:0!important;
+  margin:0!important;
+  transform:none!important;
+}
+#screen-track>.screen-page:not(#page-checkin){
+  position:relative!important;
+  inset:auto!important;
+  display:block!important;
+  box-sizing:border-box!important;
+  flex:0 0 calc(100% - 14px)!important;
+  width:calc(100% - 14px)!important;
+  min-width:calc(100% - 14px)!important;
+  max-width:calc(100% - 14px)!important;
+  height:100%!important;
+  min-height:100%!important;
+  max-height:100%!important;
+  margin:0!important;
+  scroll-snap-align:start!important;
+  scroll-snap-stop:always!important;
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto!important;
+  transform:none!important;
+  transition:none!important;
+  overflow:hidden!important;
+}
+/* The dashboard is the only panel allowed to scroll vertically. */
+#screen-track>#page-index{
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  -webkit-overflow-scrolling:touch!important;
+  overscroll-behavior-y:contain!important;
+}
+/* Choice and calendar remain fixed-height app screens. */
+#screen-track>#page-checkin-choice,
+#screen-track>#page-calendar{
+  overflow:hidden!important;
+  overscroll-behavior-y:none!important;
+}
+/* Keep Performance Mode in the same page geometry, so it can swipe back. */
+#screen-track>#page-performance{
+  flex:0 0 calc(100% - 14px)!important;
+  width:calc(100% - 14px)!important;
+  min-width:calc(100% - 14px)!important;
+  max-width:calc(100% - 14px)!important;
+  height:100%!important;
+  min-height:100%!important;
+  max-height:100%!important;
+  overflow:hidden!important;
+}
+/* The check-in form remains a separate tap-only overlay. */
+#page-checkin{display:none!important}
+#page-checkin.active{display:block!important}
+body.checkin-open #screen-viewport{pointer-events:none!important}
+body.performance-open #screen-viewport{
+  width:100%!important;max-width:100%!important;
+  height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
+  overflow-x:auto!important;overflow-y:hidden!important;
+  scroll-snap-type:x mandatory!important;
+}
+body.performance-open #screen-track{
+  width:100%!important;height:100dvh!important;min-height:100dvh!important;
+}
+body.performance-open #screen-track>#page-performance{
+  height:100dvh!important;min-height:100dvh!important;max-height:100dvh!important;
 }
 </style>
 
@@ -811,7 +945,7 @@ function range(days,end){const start=shift(end,1-days);return entries.filter(x=>
 function idx(x){return Number.isFinite(x.combinedIndex)?x.combinedIndex:x.value}
 function avg(a){return a.length?Math.round(a.reduce((t,x)=>t+idx(x),0)/a.length):null}
 function toneFromScore(score){if(score===null||score===undefined||!Number.isFinite(Number(score)))return"neutral";const n=Number(score);if(n<25)return"red";if(n<45)return"orange";if(n<65)return"amber";if(n<80)return"sage";return"green"}
-function showDayDetails(entry){const date=new Date(entry.date+"T12:00:00"),dialog=$("day-dialog"),totalPlaying=entry.workHours===null&&entry.practiceHours===null?null:(entry.workHours||0)+(entry.practiceHours||0),sleep=sleepScore(entry.sleepHours),work=workLoadScore(entry.workHours),practice=practiceLoadScore(entry.practiceHours),playing=playScore(totalPlaying),fatigue=fatigueScore(entry.musicalFatigue),index=idx(entry);$("detail-date").textContent=date.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});const items=[["Overall Feeling",entry.value+" / 100",toneFromScore(entry.value)],["Hours of sleep",entry.sleepHours===null?"Not recorded":entry.sleepHours+" h",toneFromScore(sleep)],["Day Intensity",entry.dayIntensity==null?"Not recorded":entry.dayIntensity+" / 5",toneFromScore(intensityScore(entry.dayIntensity))],["Playing at work",entry.workHours===null?"Not recorded":entry.workHours+" h",toneFromScore(work)],["Personal practice",entry.practiceHours===null?"Not recorded":entry.practiceHours+" h",toneFromScore(practice)],["Total playing time",totalPlaying===null?"Not recorded":totalPlaying+" h",toneFromScore(playing)],["Musical fatigue",entry.musicalFatigue===null?"Not recorded":entry.musicalFatigue+" / 5",toneFromScore(fatigue)],["Stress-Rest Index",index+" / 100",toneFromScore(index)]];const grid=$("detail-grid");grid.replaceChildren();for(const [label,value,tone] of items){const card=document.createElement("div"),name=document.createElement("div"),val=document.createElement("div");card.className="detail-item";card.dataset.tone=tone;name.className="detail-label";name.textContent=label;val.className="detail-value";val.textContent=String(value);card.append(name,val);grid.append(card)}const notes=[entry.morning?.note? "Morning: "+entry.morning.note:"",entry.evening?.note?"Evening: "+entry.evening.note:"",!entry.morning&&!entry.evening?(entry.note||""):""].filter(Boolean).join("\n\n");$("detail-note").textContent=notes||"No note added for this day.";$("detail-note").classList.toggle("detail-empty",!notes);if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","")}
+function showDayDetails(entry){const date=new Date(entry.date+"T12:00:00"),dialog=$("day-dialog"),totalPlaying=entry.workHours===null&&entry.practiceHours===null?null:(entry.workHours||0)+(entry.practiceHours||0),sleep=sleepScore(entry.sleepHours),work=workLoadScore(entry.workHours),practice=practiceLoadScore(entry.practiceHours),playing=playScore(totalPlaying),fatigue=fatigueScore(entry.musicalFatigue),index=idx(entry);$("detail-date").textContent=date.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});const items=[["Overall Feeling",entry.value+" / 100",toneFromScore(entry.value)],["Hours of sleep",entry.sleepHours===null?"Not recorded":entry.sleepHours+" h",toneFromScore(sleep)],["Day Intensity",entry.dayIntensity==null?"Not recorded":entry.dayIntensity+" / 5",toneFromScore(intensityScore(entry.dayIntensity))],["Playing at work",entry.workHours===null?"Not recorded":entry.workHours+" h",toneFromScore(work)],["Personal practice",entry.practiceHours===null?"Not recorded":entry.practiceHours+" h",toneFromScore(practice)],["Total playing time",totalPlaying===null?"Not recorded":totalPlaying+" h",toneFromScore(playing)],["Musical fatigue",entry.musicalFatigue===null?"Not recorded":entry.musicalFatigue+" / 5",toneFromScore(fatigue)],["Stress-Rest Index",index+" / 100",toneFromScore(index)]];const grid=$("detail-grid");grid.replaceChildren();for(const [label,value,tone] of items){const card=document.createElement("div"),name=document.createElement("div"),val=document.createElement("div");card.className="detail-item";card.dataset.tone=tone;name.className="detail-label";name.textContent=label;val.className="detail-value";val.textContent=String(value);card.append(name,val);grid.append(card)}const notes=[entry.morning?.note? "Morning: "+entry.morning.note:"",entry.evening?.note?"Evening: "+entry.evening.note:"",!entry.morning&&!entry.evening?(entry.note||""):""].filter(Boolean).join("\\n\\n");$("detail-note").textContent=notes||"No note added for this day.";$("detail-note").classList.toggle("detail-empty",!notes);if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","")}
 function closeDayDetails(){const dialog=$("day-dialog");if(typeof dialog.close==="function"&&dialog.open)dialog.close();else dialog.removeAttribute("open")}
 function render(){const current=range(period,todayKey),a=avg(current);$("average").textContent=a===null?"—":String(a);$("average").style.color=a===null?"var(--muted)":"var(--average-number-color)";$("average-marker").style.left=(a===null?50:a)+"%";$("average-marker").parentElement.style.opacity=a===null?".35":"1";$("days").textContent=String(current.length);const prev=avg(range(period,shift(todayKey,-period)));if(a===null)$("comparison").textContent="Save your first check-in to see your balance over time.";else if(prev===null)$("comparison").textContent=current.length+" of "+period+" days recorded. A comparison will appear when you have data from the previous period.";else{const d=a-prev;$("comparison").textContent=d>0?"Previous period: "+prev+" · up "+d+" points.":d<0?"Previous period: "+prev+" · down "+Math.abs(d)+" points.":"Previous period: "+prev+" · no change."}
 const chart=$("chart");chart.replaceChildren();const count=period===7?7:14;for(let off=count-1;off>=0;off--){const key=shift(todayKey,-off),entry=entries.find(x=>x.date===key),date=new Date(key+"T12:00:00"),col=document.createElement("button");col.type="button";col.className="bar-col chart-day";col.disabled=!entry;const val=document.createElement("div");val.className="bar-value";val.textContent=entry?String(idx(entry)):"";const bar=document.createElement("div");bar.className="bar";bar.style.height=(entry?Math.max(4,idx(entry)):2)+"%";if(entry)bar.style.setProperty("--bar-color",scoreColor(idx(entry)));bar.style.opacity=entry?"1":".13";const label=document.createElement("div");label.className="bar-label";label.textContent=date.toLocaleDateString("en-GB",{day:"2-digit",month:"2-digit"}).replace(/\//g,".");if(entry){col.setAttribute("aria-label","View details for "+date.toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric"}));col.title="View daily details";col.addEventListener("click",()=>showDayDetails(entry))}else{col.setAttribute("aria-label",date.toLocaleDateString("en-GB",{day:"numeric",month:"long"})+": no check-in recorded")}col.append(val,bar,label);chart.append(col)}renderAnalytics()}
@@ -836,7 +970,7 @@ const viewport=$("screen-viewport"),pages=[...document.querySelectorAll(".screen
 const navigationScreens=[0,1,2,4];
 const physicalScreens=[0,1,2,4];
 const pageForScreen={0:"page-index",1:"page-checkin-choice",2:"page-calendar",4:"page-performance"};
-let activeScreen=0,scrollSettleTimer=null,checkinOpen=false,affirmationTimer=null;
+let activeScreen=0,scrollSettleTimer=null,checkinOpen=false;
 function setScreenState(screen){
   if(!navigationScreens.includes(screen))return;
   activeScreen=screen;
@@ -854,8 +988,6 @@ function setScreenState(screen){
   });
   $("main-header").hidden=screen!==0;
   document.body.classList.toggle("performance-open",screen===4);
-  if(screen===4)scheduleAffirmationTimer();
-  else if(affirmationTimer!==null){window.clearTimeout(affirmationTimer);affirmationTimer=null}
 }
 function slideIndexForScreen(screen){return physicalScreens.indexOf(screen);}
 function showScreen(next){
@@ -922,74 +1054,29 @@ function closeCheckin(){
   form.inert=true;
   document.body.classList.remove("checkin-open");
 }
-function shuffleTexts(items){
-  const list=items.slice();
-  for(let i=list.length-1;i>0;i--){
-    const j=Math.floor(Math.random()*(i+1));
-    [list[i],list[j]]=[list[j],list[i]];
-  }
-  return list;
-}
-const affirmations=shuffleTexts([
-  "ONE CLEAR IDEA",
-  "AIR BECOMES my SINGING VOICE",
-  "KIERUNEK",
-  "WYŚLIJ POWIETRZE ->",
-  "I believe",
-  "I believe in myself",
-  "I believe I deserve",
-  "I believe I belong here"
-]);
-const reflections=shuffleTexts([
-  "Nie przestawaj dmuchać powietrza po rozpoczęciu dźwięku",
-  "I believe I deserve to express myself.",
-  "I believe I deserve to accept myself.",
-  "Pozostawiam wynik w spokoju.",
-  "Gdybym nie musiał niczego sobie udowadniać i nikomu imponować, jak wyglądałoby moje podejście do ćwiczenia i grania?",
-  "I’m comfortable with getting it wrong and looking bad in front of people.",
-  "I deserve the freedom to accept and be comfortable with:\nThe fear of shame.\nFear of failure.\nFear of rejection.\nFear of being uncomfortable.",
-  "Aniele Boży, Stróżu mój, któremu Ojciec Niebieski powierzył mnie w opiekę.\nOświecaj mnie, strzeż i prowadź mnie.\nAmen.",
-  "Dear God, remove the fear that keeps me small and replace it with faith that reminds me I’m made for more.\nAmen"
-]);
-let affirmationIndex=0,reflectionIndex=0,affirmationRenderToken=0,reflectionRenderToken=0,affirmationSwapTimer=null,skipAffirmationClick=false;
-function renderAffirmation(animate=true){
-  const token=++affirmationRenderToken,el=$("affirmation-text");
-  if(affirmationSwapTimer!==null){window.clearTimeout(affirmationSwapTimer);affirmationSwapTimer=null}
-  if(!animate){el.classList.remove("is-changing");el.textContent=affirmations[affirmationIndex];return}
-  el.classList.add("is-changing");
-  affirmationSwapTimer=window.setTimeout(()=>{
-    if(token!==affirmationRenderToken)return;
-    el.textContent=affirmations[affirmationIndex];
-    el.classList.remove("is-changing");
-    affirmationSwapTimer=null;
-  },150);
-}
-function scheduleAffirmationTimer(){
-  if(affirmationTimer!==null){window.clearTimeout(affirmationTimer);affirmationTimer=null}
-  if(activeScreen!==4)return;
-  affirmationTimer=window.setTimeout(()=>{
-    if(activeScreen===4)setAffirmation(affirmationIndex+1);
-  },7500);
-}
-function setAffirmation(next){
-  affirmationIndex=(next+affirmations.length)%affirmations.length;
-  renderAffirmation();
-  scheduleAffirmationTimer();
-}
+const affirmations=["I believe","I believe in myself","I believe I deserve","I believe I belong here","I believe I deserve to accept myself","I believe I deserve to express myself","AIR BECOMES my SINGING VOICE","KIERUNEK","One clear idea"];
+const reflections=[
+"I believe I deserve to express myself.",
+"I believe I deserve to accept myself.",
+"Pozostawiam wynik w spokoju.",
+"Gdybym nie musiał niczego sobie udowadniać i nikomu imponować, jak wyglądałoby moje podejście do ćwiczenia i grania?",
+"I’m comfortable with getting it wrong and looking bad in front of people.",
+"I deserve the freedom to accept: Fear. Shame. Failure. Rejection. Being uncomfortable.",
+"Aniele Boży, Stróżu mój, któremu Ojciec Niebieski powierzył mnie w opiekę.\nOświecaj mnie, strzeż i prowadź mnie.\nAmen.",
+"Dear God, remove the fear that keeps me small and replace it with faith that reminds me I'm made for more.\nAmen"
+];
+let affirmationIndex=0,reflectionIndex=0,affirmationRenderToken=0,reflectionRenderToken=0;
+function renderAffirmation(animate=true){const token=++affirmationRenderToken,el=$("affirmation-text");if(animate)el.classList.add("is-changing");setTimeout(()=>{if(token!==affirmationRenderToken)return;el.textContent=affirmations[affirmationIndex];el.classList.remove("is-changing")},animate?950:0)}
+function setAffirmation(next){affirmationIndex=(next+affirmations.length)%affirmations.length;renderAffirmation()}
 function renderReflection(animate=true){const token=++reflectionRenderToken,el=$("thought-card");if(animate)el.classList.add("is-changing");setTimeout(()=>{if(token!==reflectionRenderToken)return;el.textContent=reflections[reflectionIndex];el.classList.remove("is-changing")},animate?220:0)}
 function setReflection(next){reflectionIndex=(next+reflections.length)%reflections.length;renderReflection()}
 function addSwipe(el,onSwipe){let origin=null;el.addEventListener("touchstart",e=>{const t=e.changedTouches[0];origin={x:t.clientX,y:t.clientY}},{passive:true});el.addEventListener("touchend",e=>{if(!origin)return;const t=e.changedTouches[0],dx=t.clientX-origin.x,dy=t.clientY-origin.y;origin=null;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.15)onSwipe(dx<0?1:-1)},{passive:true});}
-addSwipe($("affirmation-swipe"),delta=>{
-  skipAffirmationClick=true;
-  setAffirmation(affirmationIndex+delta);
-  window.setTimeout(()=>{skipAffirmationClick=false},500);
-});
-$("affirmation-swipe").addEventListener("click",()=>{
-  if(skipAffirmationClick){skipAffirmationClick=false;return}
-  setAffirmation(affirmationIndex+1);
-});
+addSwipe($("affirmation-swipe"),delta=>setAffirmation(affirmationIndex+delta));
+$("affirmation-swipe").addEventListener("click",()=>setAffirmation(affirmationIndex+1));
 $("affirmation-swipe").addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setAffirmation(affirmationIndex+1)}else if(event.key==="ArrowRight")setAffirmation(affirmationIndex+1);else if(event.key==="ArrowLeft")setAffirmation(affirmationIndex-1)});
+setInterval(()=>{if(activeScreen===4)setAffirmation(affirmationIndex+1)},10000);
 addSwipe($("thought-swipe"),delta=>setReflection(reflectionIndex+delta));
+setInterval(()=>{if(activeScreen===4)setReflection(reflectionIndex+1)},20000);
 
 renderAffirmation(false);renderReflection(false);
 
