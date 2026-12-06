@@ -836,7 +836,7 @@ const viewport=$("screen-viewport"),pages=[...document.querySelectorAll(".screen
 const navigationScreens=[0,1,2,4];
 const physicalScreens=[0,1,2,4];
 const pageForScreen={0:"page-index",1:"page-checkin-choice",2:"page-calendar",4:"page-performance"};
-let activeScreen=0,scrollSettleTimer=null,checkinOpen=false,affirmationTimer=null;
+let activeScreen=0,scrollSettleTimer=null,checkinOpen=false,affirmationTimer=null,reflectionTimer=null;
 function setScreenState(screen){
   if(!navigationScreens.includes(screen))return;
   activeScreen=screen;
@@ -854,8 +854,11 @@ function setScreenState(screen){
   });
   $("main-header").hidden=screen!==0;
   document.body.classList.toggle("performance-open",screen===4);
-  if(screen===4)scheduleAffirmationTimer();
-  else if(affirmationTimer!==null){window.clearTimeout(affirmationTimer);affirmationTimer=null}
+  if(screen===4){scheduleAffirmationTimer();scheduleReflectionTimer()}
+  else{
+    if(affirmationTimer!==null){window.clearTimeout(affirmationTimer);affirmationTimer=null}
+    if(reflectionTimer!==null){window.clearTimeout(reflectionTimer);reflectionTimer=null}
+  }
 }
 function slideIndexForScreen(screen){return physicalScreens.indexOf(screen);}
 function showScreen(next){
@@ -969,7 +972,14 @@ function scheduleAffirmationTimer(){
   if(activeScreen!==4)return;
   affirmationTimer=window.setTimeout(()=>{
     if(activeScreen===4)setAffirmation(affirmationIndex+1);
-  },7500);
+  },10000);
+}
+function scheduleReflectionTimer(){
+  if(reflectionTimer!==null){window.clearTimeout(reflectionTimer);reflectionTimer=null}
+  if(activeScreen!==4)return;
+  reflectionTimer=window.setTimeout(()=>{
+    if(activeScreen===4)setReflection(reflectionIndex+1);
+  },20000);
 }
 function setAffirmation(next){
   affirmationIndex=(next+affirmations.length)%affirmations.length;
@@ -977,7 +987,7 @@ function setAffirmation(next){
   scheduleAffirmationTimer();
 }
 function renderReflection(animate=true){const token=++reflectionRenderToken,el=$("thought-card");if(animate)el.classList.add("is-changing");setTimeout(()=>{if(token!==reflectionRenderToken)return;el.textContent=reflections[reflectionIndex];el.classList.remove("is-changing")},animate?220:0)}
-function setReflection(next){reflectionIndex=(next+reflections.length)%reflections.length;renderReflection()}
+function setReflection(next){reflectionIndex=(next+reflections.length)%reflections.length;renderReflection();scheduleReflectionTimer()}
 function addSwipe(el,onSwipe){let origin=null;el.addEventListener("touchstart",e=>{const t=e.changedTouches[0];origin={x:t.clientX,y:t.clientY}},{passive:true});el.addEventListener("touchend",e=>{if(!origin)return;const t=e.changedTouches[0],dx=t.clientX-origin.x,dy=t.clientY-origin.y;origin=null;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy)*1.15)onSwipe(dx<0?1:-1)},{passive:true});}
 addSwipe($("affirmation-swipe"),delta=>{
   skipAffirmationClick=true;
