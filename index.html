@@ -601,6 +601,8 @@ body.performance-open #page-performance{position:absolute!important;inset:0!impo
 
 html,body{overscroll-behavior-x:none;-webkit-overflow-scrolling:touch}
 #screen-viewport,#page-performance{touch-action:pan-y;overscroll-behavior-x:none}
+.performance-edit-dialog{width:min(calc(100% - 28px),520px)}
+#affirmation-swipe,#thought-card{ -webkit-user-select:none;user-select:none }
 </style>
 
 <link rel="preload" as="image" href="./stress-rest-start-symbol.png" fetchpriority="high">
@@ -750,6 +752,13 @@ body.performance-open #screen-viewport{overflow-x:auto!important;overflow-y:hidd
 </svg><div class="affirmation-text" id="affirmation-text" aria-live="polite">I believe</div></div>
 <div class="thought-carousel" id="thought-swipe" aria-label="Personal reflections"><div class="thought-card" id="thought-card" aria-live="polite">Pozostawiam wynik w spokoju.</div></div>
 </section></div>
+<dialog class="day-dialog performance-edit-dialog" id="performance-edit-dialog" aria-labelledby="performance-edit-title">
+  <div class="dialog-inner">
+    <div class="dialog-head"><div><h2 id="performance-edit-title">Edit Performance texts</h2><div class="dialog-date" id="performance-edit-label">All texts in this section</div></div><button class="dialog-close" id="performance-edit-close" type="button" aria-label="Close editor">×</button></div>
+    <div id="performance-edit-list" style="display:flex;flex-direction:column;gap:12px;max-height:52vh;overflow-y:auto;padding:2px"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button type="button" class="secondary" id="performance-edit-add">Add text</button><button type="button" id="performance-edit-save">Save changes</button><button type="button" class="secondary" id="performance-edit-cancel">Cancel</button></div>
+  </div>
+</dialog>
 
 <nav class="page-dots" id="bottom-nav" aria-label="Screen navigation">
 <button type="button" class="page-dot active" data-screen="0" aria-label="Dashboard" aria-current="page"></button>
@@ -836,7 +845,7 @@ const viewport=$("screen-viewport"),pages=[...document.querySelectorAll(".screen
 const navigationScreens=[0,1,2,4];
 const physicalScreens=[0,1,2,4];
 const pageForScreen={0:"page-index",1:"page-checkin-choice",2:"page-calendar",4:"page-performance"};
-let activeScreen=0,scrollSettleTimer=null,checkinOpen=false,affirmationTimer=null,reflectionTimer=null;
+let activeScreen=0,scrollSettleTimer=null,checkinOpen=false,affirmationTimer=null,reflectionTimer=null,performanceWakeLock=null,wakeLockRequestPending=false;
 function setScreenState(screen){
   if(!navigationScreens.includes(screen))return;
   activeScreen=screen;
@@ -854,8 +863,8 @@ function setScreenState(screen){
   });
   $("main-header").hidden=screen!==0;
   document.body.classList.toggle("performance-open",screen===4);
-  if(screen===4){scheduleAffirmationTimer();scheduleReflectionTimer()}
-  else{
+  if(screen===4){scheduleAffirmationTimer();scheduleReflectionTimer();requestPerformanceWakeLock()}
+  else{releasePerformanceWakeLock();
     if(affirmationTimer!==null){window.clearTimeout(affirmationTimer);affirmationTimer=null}
     if(reflectionTimer!==null){window.clearTimeout(reflectionTimer);reflectionTimer=null}
   }
@@ -933,6 +942,12 @@ function shuffleTexts(items){
   }
   return list;
 }
+const PERFORMANCE_TEXTS_KEY="stress-rest-performance-texts-v1";
+function loadPerformanceTexts(){try{const saved=JSON.parse(localStorage.getItem(PERFORMANCE_TEXTS_KEY)||"{}");if(Array.isArray(saved.affirmations))affirmations.splice(0,affirmations.length,...saved.affirmations.map(String));if(Array.isArray(saved.reflections))reflections.splice(0,reflections.length,...saved.reflections.map(String))}catch(error){console.warn("Performance texts could not be loaded",error)}}
+function savePerformanceTexts(){try{localStorage.setItem(PERFORMANCE_TEXTS_KEY,JSON.stringify({affirmations,reflections}));return true}catch(error){alert("Texts could not be saved on this device.");return false}}
+async function requestPerformanceWakeLock(){if(activeScreen!==4||!navigator.wakeLock?.request||performanceWakeLock||wakeLockRequestPending)return;wakeLockRequestPending=true;try{performanceWakeLock=await navigator.wakeLock.request("screen");if(activeScreen!==4){const staleLock=performanceWakeLock;performanceWakeLock=null;await staleLock.release();return}performanceWakeLock.addEventListener("release",()=>{performanceWakeLock=null;if(activeScreen===4&&!document.hidden)requestPerformanceWakeLock()},{once:true})}catch(error){console.warn("Screen Wake Lock is unavailable",error)}finally{wakeLockRequestPending=false}}
+async function releasePerformanceWakeLock(){if(!performanceWakeLock)return;const lock=performanceWakeLock;performanceWakeLock=null;try{await lock.release()}catch(error){console.warn("Wake Lock release failed",error)}}
+document.addEventListener("visibilitychange",()=>{if(activeScreen===4&&!document.hidden)requestPerformanceWakeLock()});
 const affirmations=shuffleTexts([
   "ONE CLEAR IDEA",
   "AIR BECOMES my SINGING VOICE",
@@ -954,6 +969,7 @@ const reflections=shuffleTexts([
   "Aniele Boży, Stróżu mój, któremu Ojciec Niebieski powierzył mnie w opiekę.\nOświecaj mnie, strzeż i prowadź mnie.\nAmen.",
   "Dear God, remove the fear that keeps me small and replace it with faith that reminds me I’m made for more.\nAmen"
 ]);
+loadPerformanceTexts();
 let affirmationIndex=0,reflectionIndex=0,affirmationRenderToken=0,reflectionRenderToken=0,affirmationSwapTimer=null,skipAffirmationClick=false;
 function renderAffirmation(animate=true){
   const token=++affirmationRenderToken,el=$("affirmation-text");
@@ -972,14 +988,14 @@ function scheduleAffirmationTimer(){
   if(activeScreen!==4)return;
   affirmationTimer=window.setTimeout(()=>{
     if(activeScreen===4)setAffirmation(affirmationIndex+1);
-  },10000);
+  },15000);
 }
 function scheduleReflectionTimer(){
   if(reflectionTimer!==null){window.clearTimeout(reflectionTimer);reflectionTimer=null}
   if(activeScreen!==4)return;
   reflectionTimer=window.setTimeout(()=>{
     if(activeScreen===4)setReflection(reflectionIndex+1);
-  },20000);
+  },25000);
 }
 function setAffirmation(next){
   affirmationIndex=(next+affirmations.length)%affirmations.length;
@@ -1001,6 +1017,32 @@ $("affirmation-swipe").addEventListener("click",()=>{
 $("affirmation-swipe").addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();setAffirmation(affirmationIndex+1)}else if(event.key==="ArrowRight")setAffirmation(affirmationIndex+1);else if(event.key==="ArrowLeft")setAffirmation(affirmationIndex-1)});
 addSwipe($("thought-swipe"),delta=>setReflection(reflectionIndex+delta));
 
+let editingKind=null,editingDraft=[];
+const editDialog=$("performance-edit-dialog"),editList=$("performance-edit-list");
+function renderPerformanceEditorList(){
+  editList.replaceChildren();
+  editingDraft.forEach((value,index)=>{
+    const row=document.createElement("div");row.style.cssText="display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--raised)";
+    const head=document.createElement("div");head.style.cssText="display:flex;align-items:center;justify-content:space-between;gap:8px";
+    const label=document.createElement("strong");label.textContent=`Text ${index+1}`;label.style.cssText="font-size:13px;color:var(--muted)";head.append(label);
+    const controls=document.createElement("div");controls.style.cssText="display:flex;gap:6px";
+    const makeButton=(caption,title,action,disabled=false)=>{const b=document.createElement("button");b.type="button";b.className="secondary";b.textContent=caption;b.title=title;b.disabled=disabled;b.style.cssText="min-width:38px;padding:7px 10px";b.addEventListener("click",action);return b};
+    controls.append(makeButton("↑","Move up",()=>{[editingDraft[index-1],editingDraft[index]]=[editingDraft[index],editingDraft[index-1]];renderPerformanceEditorList()},index===0));
+    controls.append(makeButton("↓","Move down",()=>{[editingDraft[index+1],editingDraft[index]]=[editingDraft[index],editingDraft[index+1]];renderPerformanceEditorList()},index===editingDraft.length-1));
+    controls.append(makeButton("×","Delete text",()=>{if(editingDraft.length===1){alert("Keep at least one text in this section.");return}editingDraft.splice(index,1);renderPerformanceEditorList()}));
+    head.append(controls);
+    const area=document.createElement("textarea");area.maxLength=600;area.rows=3;area.value=value;area.setAttribute("aria-label",`Text ${index+1}`);area.style.cssText="width:100%;min-height:76px;resize:vertical;padding:11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--text);font:inherit;line-height:1.5";area.addEventListener("input",()=>{editingDraft[index]=area.value});
+    row.append(head,area);editList.append(row);
+  });
+}
+function openPerformanceTextEditor(kind){editingKind=kind;editingDraft=[...(kind==="affirmation"?affirmations:reflections)];$("performance-edit-label").textContent=kind==="affirmation"?"All texts displayed inside the circle":"All texts displayed below the circle";renderPerformanceEditorList();if(typeof editDialog.showModal==="function")editDialog.showModal();else editDialog.setAttribute("open","")}
+function closePerformanceTextEditor(){if(typeof editDialog.close==="function"&&editDialog.open)editDialog.close();else editDialog.removeAttribute("open");editingKind=null;editingDraft=[]}
+$("performance-edit-close").addEventListener("click",closePerformanceTextEditor);$("performance-edit-cancel").addEventListener("click",closePerformanceTextEditor);
+$("performance-edit-add").addEventListener("click",()=>{editingDraft.push("");renderPerformanceEditorList();const areas=editList.querySelectorAll("textarea");areas[areas.length-1]?.focus()});
+$("performance-edit-save").addEventListener("click",()=>{if(editingKind===null)return;const cleaned=editingDraft.map(value=>String(value).trim()).filter(Boolean);if(!cleaned.length){alert("Add at least one non-empty text before saving.");return}const target=editingKind==="affirmation"?affirmations:reflections;target.splice(0,target.length,...cleaned);if(editingKind==="affirmation"){affirmationIndex=0;renderAffirmation(false);scheduleAffirmationTimer()}else{reflectionIndex=0;renderReflection(false);scheduleReflectionTimer()}if(!savePerformanceTexts())return;closePerformanceTextEditor()});
+editDialog.addEventListener("click",event=>{if(event.target===editDialog)closePerformanceTextEditor()});
+function enableLongPressEditor(element,kind){let timer=null,startX=0,startY=0,held=false;const cancel=()=>{if(timer!==null){clearTimeout(timer);timer=null}};element.addEventListener("pointerdown",event=>{if(event.pointerType==="mouse"&&event.button!==0)return;held=false;startX=event.clientX;startY=event.clientY;cancel();timer=setTimeout(()=>{timer=null;held=true;openPerformanceTextEditor(kind)},5000)});element.addEventListener("pointermove",event=>{if(Math.abs(event.clientX-startX)>12||Math.abs(event.clientY-startY)>12)cancel()});["pointerup","pointercancel","pointerleave"].forEach(name=>element.addEventListener(name,cancel));element.addEventListener("click",event=>{if(held){event.preventDefault();event.stopImmediatePropagation();held=false}},true)}
+enableLongPressEditor($("affirmation-swipe"),"affirmation");enableLongPressEditor($("thought-card"),"reflection");
 renderAffirmation(false);renderReflection(false);
 
 navButtons.forEach(button=>button.addEventListener("click",()=>showScreen(Number(button.dataset.screen))));
